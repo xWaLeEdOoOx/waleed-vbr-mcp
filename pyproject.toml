@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "waleed-veeam-mcp"
+name = "waleed-vbr-mcp"
 version = "0.1.0"
 description = "MCP server exposing read-only Veeam Backup & Replication REST API tools"
 readme = "README.md"

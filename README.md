@@ -1,4 +1,4 @@
-# waleed-veeam-mcp
+# waleed-vbr-mcp
 
 **Language:** English | [العربية](README-AR.md)
 
@@ -29,8 +29,8 @@ All tools are **read-only** by design. Start with a Veeam role as limited as
 ## Setup
 
 ```bash
-git clone https://github.com/<you>/waleed-veeam-mcp.git
-cd waleed-veeam-mcp
+git clone https://github.com/<you>/waleed-vbr-mcp.git
+cd waleed-vbr-mcp
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 cp .env.example .env   # then edit: host, user, password
@@ -53,7 +53,7 @@ Any MCP client works. Example for Claude Desktop / MetaMCP-style stdio registrat
 {
   "mcpServers": {
     "veeam": {
-      "command": "/path/to/waleed-veeam-mcp/.venv/bin/veeam-mcp",
+      "command": "/path/to/waleed-vbr-mcp/.venv/bin/veeam-mcp",
       "env": {
         "VEEAM_HOST": "backup01.example.com",
         "VEEAM_PORT": "1280",
