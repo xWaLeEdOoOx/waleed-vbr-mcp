@@ -202,8 +202,21 @@ def veeam_automation_sessions(
 
 
 def main() -> None:
-    """Console entry point: run the server over stdio (default transport)."""
-    mcp.run()
+    """Console entry point: run the server over stdio (default) or streamable HTTP.
+
+    Set MCP_TRANSPORT=http to serve Streamable HTTP instead of stdio; the
+    endpoint is then at http://MCP_HOST:MCP_PORTMCP_PATH (default /mcp).
+    """
+    transport = os.environ.get("MCP_TRANSPORT", "stdio").strip().lower()
+    if transport in ("http", "streamable-http"):
+        mcp.run(
+            transport="http",
+            host=os.environ.get("MCP_HOST", "127.0.0.1"),
+            port=int(os.environ.get("MCP_PORT", "8801")),
+            path=os.environ.get("MCP_PATH", "/mcp"),
+        )
+    else:
+        mcp.run()
 
 
 if __name__ == "__main__":

@@ -71,6 +71,18 @@ Any MCP client works. Example for Claude Desktop / MetaMCP-style stdio registrat
 
 Or run it directly: `python -m veeam_mcp.server`.
 
+### Streamable HTTP transport
+
+Instead of stdio, the server can serve Streamable HTTP at `http://HOST:PORT/mcp`:
+
+```bash
+MCP_TRANSPORT=http MCP_HOST=127.0.0.1 MCP_PORT=8801 .venv/bin/veeam-mcp
+```
+
+The HTTP endpoint has **no authentication** — keep it bound to loopback or put
+it behind an authenticating reverse proxy. Default port 8801 (8802 in the
+companion VONE project) so both can run side by side.
+
 For MetaMCP: register this stdio command as an upstream server, then expose
 MetaMCP's aggregated endpoint to your clients as usual.
 
