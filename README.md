@@ -14,6 +14,9 @@ dependency-light Python talking directly to the documented VBR REST API
 so you own the whole surface and can audit every line before it touches
 your backup infrastructure.
 
+Companion project: [waleed-vone-mcp](https://github.com/xWaLeEdOoOx/waleed-vone-mcp)
+(covers Veeam ONE monitoring and reporting data).
+
 ## Tools
 
 | Tool | Backing endpoint | Purpose |
