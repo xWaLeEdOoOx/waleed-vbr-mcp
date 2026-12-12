@@ -1,0 +1,80 @@
+# waleed-veeam-mcp
+
+A lean **Model Context Protocol (MCP)** server that gives AI assistants
+read-only access to a **Veeam Backup & Replication** server through its native
+REST API. No Veeam SDK, no containers required, no secrets in code.
+
+## Why
+
+Community "Veeam MCP" servers come and go. This one is ~200 lines of
+dependency-light Python talking directly to the documented VBR REST API
+(`https://<server>:1280/api/v1/...`, Bearer auth via `/api/oauth2/token`),
+so you own the whole surface and can audit every line before it touches
+your backup infrastructure.
+
+## Tools
+
+| Tool | Backing endpoint | Purpose |
+|---|---|---|
+| `veeam_connection_test` | `/api/oauth2/token` | Verify connectivity + credentials |
+| `veeam_job_states` | `/api/v1/jobs/states` | Job status, last result, progress, next run |
+| `veeam_task_sessions` | `/api/v1/taskSessions` | Backup/restore/replica/AV session history |
+| `veeam_automation_sessions` | `/api/v1/automation/sessions` | Infrastructure & automation sessions |
+
+All tools are **read-only** by design. Start with a Veeam role as limited as
+`Veeam Backup Viewer`.
+
+## Setup
+
+```bash
+git clone https://github.com/<you>/waleed-veeam-mcp.git
+cd waleed-veeam-mcp
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+cp .env.example .env   # then edit: host, user, password
+```
+
+Prerequisites on the Veeam side:
+
+1. Enterprise Manager REST service enabled on the backup server (port 1280 by default).
+2. A Veeam-local account with a read-only role (custom roles are **not** allowed
+   for token auth — use a built-in role such as *Veeam Backup Viewer*).
+3. Firewall allowing the MCP host to reach TCP 1280.
+4. If the server uses its default self-signed certificate, set
+   `VEEAM_VERIFY_TLS=false` (or better, install a trusted certificate).
+
+## MCP client configuration (stdio)
+
+Any MCP client works. Example for Claude Desktop / MetaMCP-style stdio registration:
+
+```json
+{
+  "mcpServers": {
+    "veeam": {
+      "command": "/path/to/waleed-veeam-mcp/.venv/bin/veeam-mcp",
+      "env": {
+        "VEEAM_HOST": "backup01.example.com",
+        "VEEAM_PORT": "1280",
+        "VEEAM_USER": "veeam-ro",
+        "VEEAM_PASSWORD": "***",
+        "VEEAM_VERIFY_TLS": "true"
+      }
+    }
+  }
+}
+```
+
+Or run it directly: `python -m veeam_mcp.server`.
+
+For MetaMCP: register this stdio command as an upstream server, then expose
+MetaMCP's aggregated endpoint to your clients as usual.
+
+## Security notes
+
+- Credentials come **only** from environment variables / `.env` (gitignored).
+- Tokens are held in memory only, refreshed on expiry, never logged.
+- The server performs GET requests only — it cannot start, stop, or restore jobs.
+
+## License
+
+MIT
