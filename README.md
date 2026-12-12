@@ -1,5 +1,7 @@
 # waleed-veeam-mcp
 
+**Language:** English | [العربية](README-AR.md)
+
 A lean **Model Context Protocol (MCP)** server that gives AI assistants
 read-only access to a **Veeam Backup & Replication** server through its native
 REST API. No Veeam SDK, no containers required, no secrets in code.

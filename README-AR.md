@@ -1,0 +1,82 @@
+# waleed-veeam-mcp
+
+**اللغة:** [English](README.md) | العربية
+
+خادم **بروتوكول نموذج اللغة (MCP)** خفيف يمنح المساعدات الذكية وصولاً للقراءة فقط
+إلى خادم **Veeam Backup & Replication** عبر واجهة REST الأصلية الخاصة به.
+بدون SDK من Veeam، وبدون حاويات (containers)، وبدون أي بيانات اعتماد داخل الكود.
+
+## لماذا
+
+خوادم "Veeam MCP" المجتمعية تظهر وتختفي. هذا الخادم يتكون من نحو 200 سطر
+من Python بسيط الاعتماديات يتحدث مباشرةً مع واجهة VBR REST الموثقة
+(`https://<server>:1280/api/v1/...`، مصادقة Bearer عبر `/api/oauth2/token`)،
+حتى تكون أنت مالك للواجهة بأكملها وتتمكن من تدقيق كل سطر قبل أن يلمس
+بنية النسخ الاحتياطي لديك.
+
+## الأدوات
+
+| الأداة | نقطة النهاية | الغرض |
+|---|---|---|
+| `veeam_connection_test` | `/api/oauth2/token` | التحقق من الاتصال وبيانات الاعتماد |
+| `veeam_job_states` | `/api/v1/jobs/states` | حالة المهام، آخر نتيجة، التقدم، موعد التشغيل القادم |
+| `veeam_task_sessions` | `/api/v1/taskSessions` | سجل جلسات النسخ والاستعادة والتكرار وفحص الفيروسات |
+| `veeam_automation_sessions` | `/api/v1/automation/sessions` | جلسات البنية التحتية والأتمتة |
+
+جميع الأدوات **للقراءة فقط** بحكم التصميم. ابدأ بأقل صلاحيات ممكنة في Veeam
+مثل دور *Veeam Backup Viewer*.
+
+## الإعداد
+
+```bash
+git clone https://github.com/<you>/waleed-veeam-mcp.git
+cd waleed-veeam-mcp
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+cp .env.example .env   # ثم عدّل: المضيف، المستخدم، كلمة المرور
+```
+
+المتطلبات على جانب Veeam:
+
+1. تفعيل خدمة Enterprise Manager REST على خادم النسخ الاحتياطي (المنفذ 1280 افتراضياً).
+2. حساب محلي في Veeam بدور للقراءة فقط (الأدوار المخصصة **غير مسموح**
+   لمصادقة Token — استخدم دوراً مدمجاً مثل *Veeam Backup Viewer*).
+3. السماح في جدار الحماية للاتصال بمنفذ 1280 من مضيف MCP.
+4. إذا كان الخادم يستخدم شهادة موقعة ذاتياً (self-signed)، اضبط
+   `VEEAM_VERIFY_TLS=false` (أو الأفضل: استبدل الشهادة بشهادة موثوقة في الإنتاج).
+
+## إعداد عميل MCP (stdio)
+
+أي عميل MCP يعمل. مثال للتسجيل في Claude Desktop أو MetaMCP عبر stdio:
+
+```json
+{
+  "mcpServers": {
+    "veeam": {
+      "command": "/path/to/waleed-veeam-mcp/.venv/bin/veeam-mcp",
+      "env": {
+        "VEEAM_HOST": "backup01.example.com",
+        "VEEAM_PORT": "1280",
+        "VEEAM_USER": "veeam-ro",
+        "VEEAM_PASSWORD": "***",
+        "VEEAM_VERIFY_TLS": "true"
+      }
+    }
+  }
+}
+```
+
+أو تشغيله مباشرةً: `python -m veeam_mcp.server`.
+
+لـ MetaMCP: سجّل هذا الأمر كمصدر (upstream server)، ثم اعرض نقطة MetaMCP
+المجمّعة لعملائك كالمعتاد.
+
+## ملاحظات أمنية
+
+- بيانات الاعتماد تأتي **فقط** من متغيرات البيئة / `.env` (وملف `.env` مستثنى من git).
+- يتم الاحتفاظ بالرموز (tokens) في الذاكرة فقط، وتحديثها عند انتهاء صلاحيتها، وعدم تسجيلها في السجلات أبداً.
+- الخادم تنفيذ طلبات GET فقط — لا يستطيع بدء أو إيقاف أو استرجاع أي مهام.
+
+## الترخيص
+
+MIT
