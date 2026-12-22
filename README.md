@@ -10,7 +10,7 @@ REST API. No Veeam SDK, no containers required, no secrets in code.
 
 Community "Veeam MCP" servers come and go. This one is ~200 lines of
 dependency-light Python talking directly to the documented VBR REST API
-(`https://<server>:1280/api/v1/...`, Bearer auth via `/api/oauth2/token`),
+(`https://<server>:9419/api/v1/...`, Bearer auth via `/api/oauth2/token`),
 so you own the whole surface and can audit every line before it touches
 your backup infrastructure.
 
@@ -41,10 +41,10 @@ cp .env.example .env   # then edit: host, user, password
 
 Prerequisites on the Veeam side:
 
-1. Enterprise Manager REST service enabled on the backup server (port 1280 by default).
+1. REST API service enabled on the backup server (port 9419 by default; 443 on VBR 13.1+).
 2. A Veeam-local account with a read-only role (custom roles are **not** allowed
    for token auth — use a built-in role such as *Veeam Backup Viewer*).
-3. Firewall allowing the MCP host to reach TCP 1280.
+3. Firewall allowing the MCP host to reach TCP 9419.
 4. If the server uses its default self-signed certificate, set
    `VEEAM_VERIFY_TLS=false` (or better, install a trusted certificate).
 
@@ -59,7 +59,7 @@ Any MCP client works. Example for Claude Desktop / MetaMCP-style stdio registrat
       "command": "/path/to/waleed-vbr-mcp/.venv/bin/veeam-mcp",
       "env": {
         "VEEAM_HOST": "backup01.example.com",
-        "VEEAM_PORT": "1280",
+        "VEEAM_PORT": "9419",
         "VEEAM_USER": "veeam-ro",
         "VEEAM_PASSWORD": "***",
         "VEEAM_VERIFY_TLS": "true"
