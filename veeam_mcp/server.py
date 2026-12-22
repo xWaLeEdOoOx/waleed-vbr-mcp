@@ -202,6 +202,79 @@ def veeam_automation_sessions(
     ]
 
 
+@mcp.tool
+def veeam_repositories(limit: int = 50) -> list[dict]:
+    """List backup repositories with capacity and state (free space, media pools)."""
+    data = _client().get("/api/v1/backupInfrastructure/repositories/states", params={"limit": limit})
+    return data.get("data", []) if isinstance(data, dict) else data
+
+
+@mcp.tool
+def veeam_backups(name_filter: str | None = None, limit: int = 50) -> list[dict]:
+    """List stored backups (per job: size, state, repository)."""
+    params: dict[str, Any] = {"limit": limit}
+    if name_filter:
+        params["nameFilter"] = name_filter
+    data = _client().get("/api/v1/backups", params=params)
+    return data.get("data", []) if isinstance(data, dict) else data
+
+
+@mcp.tool
+def veeam_restore_points(backup_id: str | None = None, limit: int = 50) -> list[dict]:
+    """List available restore points, optionally filtered to one backup."""
+    params: dict[str, Any] = {"limit": limit}
+    if backup_id:
+        params["backupId"] = backup_id
+    data = _client().get("/api/v1/restorePoints", params=params)
+    return data.get("data", []) if isinstance(data, dict) else data
+
+
+@mcp.tool
+def veeam_session_details(session_id: str) -> dict:
+    """Return full details of one session (backup/restore/automation) by its ID."""
+    return _client().get(f"/api/v1/sessions/{session_id}")
+
+
+@mcp.tool
+def veeam_session_logs(session_id: str, limit: int = 200) -> list:
+    """Return log lines for a task session — the primary source for WHY a job failed.
+
+    Args:
+        session_id: Task session ID (from veeam_task_sessions).
+        limit: Maximum number of log lines (default 200).
+    """
+    data = _client().get(f"/api/v1/taskSessions/{session_id}/logs", params={"limit": limit})
+    return data.get("data", []) if isinstance(data, dict) else data
+
+
+@mcp.tool
+def veeam_managed_servers(limit: int = 50) -> list[dict]:
+    """List managed infrastructure servers (vCenter, Hyper-V hosts, agents) and state."""
+    data = _client().get("/api/v1/backupInfrastructure/managedServers", params={"limit": limit})
+    return data.get("data", []) if isinstance(data, dict) else data
+
+
+@mcp.tool
+def veeam_proxies(limit: int = 50) -> list[dict]:
+    """List backup proxies and their states/roles."""
+    data = _client().get("/api/v1/backupInfrastructure/proxies/states", params={"limit": limit})
+    return data.get("data", []) if isinstance(data, dict) else data
+
+
+@mcp.tool
+def veeam_malware_events(limit: int = 50) -> list[dict]:
+    """List malware/ransomware detection events from backup scans."""
+    data = _client().get("/api/v1/malwareDetection/events", params={"limit": limit})
+    return data.get("data", []) if isinstance(data, dict) else data
+
+
+@mcp.tool
+def veeam_license() -> dict:
+    """Return Veeam license info and instance/capacity usage."""
+    client = _client()
+    return {"license": client.get("/api/v1/license"), "capacity": client.get("/api/v1/license/capacity")}
+
+
 def main() -> None:
     """Console entry point: run the server over stdio (default) or streamable HTTP.
 
