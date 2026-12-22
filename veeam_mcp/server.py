@@ -4,7 +4,8 @@ Configuration is taken entirely from environment variables (no secrets in
 code or config files):
 
     VEEAM_HOST          Backup server hostname/IP or full base URL
-    VEEAM_PORT          REST port (default 1280; ignored if VEEAM_HOST is a URL)
+    VEEAM_PORT          REST port (9419 typical for VBR 12.x/13.0, 443 on
+                       13.1+; ignored if VEEAM_HOST is a URL)
     VEEAM_USER          Veeam-local account username
     VEEAM_PASSWORD      Veeam-local account password
     VEEAM_VERIFY_TLS    "true" (default) / "false" for self-signed certificates
@@ -205,7 +206,7 @@ def main() -> None:
     """Console entry point: run the server over stdio (default) or streamable HTTP.
 
     Set MCP_TRANSPORT=http to serve Streamable HTTP instead of stdio; the
-    endpoint is then at http://MCP_HOST:MCP_PORTMCP_PATH (default /mcp).
+    endpoint is then at http://MCP_HOST:MCP_PORT + MCP_PATH (default /mcp).
     """
     transport = os.environ.get("MCP_TRANSPORT", "stdio").strip().lower()
     if transport in ("http", "streamable-http"):

@@ -117,9 +117,9 @@ class VeeamClient:
 def build_base_url(host: str, port: int | None = None) -> str:
     """Normalize user input into a base URL.
 
-    Accepts either a full URL ("https://backup.example.com:1280") or a bare
-    hostname/IP plus an optional port. Defaults to HTTPS on port 1280 (the
-    VBR Enterprise Manager REST port).
+    Accepts either a full URL ("https://backup.example.com:9419") or a bare
+    hostname/IP plus an optional port. Defaults to HTTPS (port 443; VBR 12.x
+    and 13.0 typically expose the REST API on 9419, VBR 13.1+ on 443).
     """
     host = host.strip()
     if host.startswith(("http://", "https://")):
