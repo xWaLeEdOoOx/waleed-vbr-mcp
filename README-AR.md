@@ -25,6 +25,15 @@
 | `veeam_job_states` | `/api/v1/jobs/states` | حالة المهام، آخر نتيجة، التقدم، موعد التشغيل القادم |
 | `veeam_task_sessions` | `/api/v1/taskSessions` | سجل جلسات النسخ والاستعادة والتكرار وفحص الفيروسات |
 | `veeam_automation_sessions` | `/api/v1/automation/sessions` | جلسات البنية التحتية والأتمتة |
+| `veeam_repositories` | `/backupInfrastructure/repositories/states` | سعة وحالة مستودعات النسخ |
+| `veeam_backups` | `/backups` | النسخ المخزنة لكل مهمة (الحجم، الحالة) |
+| `veeam_restore_points` | `/restorePoints` | نقاط الاستعادة المتاحة |
+| `veeam_session_details` | `/sessions/{id}` | تفاصيل كاملة لجلسة واحدة |
+| `veeam_session_logs` | `/taskSessions/{id}/logs` | سجل المهمة — سبب فشلها |
+| `veeam_managed_servers` | `/backupInfrastructure/managedServers` | خوادم vCenter/Hyper-V والوكلاء |
+| `veeam_proxies` | `/backupInfrastructure/proxies/states` | حالات وأدوار البروكسي |
+| `veeam_malware_events` | `/malwareDetection/events` | إصابات الفحص من الفيروسات/الفدية |
+| `veeam_license` | `/license` + `/license/capacity` | الترخيص واستخدام السعة |
 
 جميع الأدوات **للقراءة فقط** بحكم التصميم. ابدأ بأقل صلاحيات ممكنة في Veeam
 مثل دور *Veeam Backup Viewer*.

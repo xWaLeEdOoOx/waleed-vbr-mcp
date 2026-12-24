@@ -25,6 +25,15 @@ Companion project: [waleed-vone-mcp](https://github.com/xWaLeEdOoOx/waleed-vone-
 | `veeam_job_states` | `/api/v1/jobs/states` | Job status, last result, progress, next run |
 | `veeam_task_sessions` | `/api/v1/taskSessions` | Backup/restore/replica/AV session history |
 | `veeam_automation_sessions` | `/api/v1/automation/sessions` | Infrastructure & automation sessions |
+| `veeam_repositories` | `/backupInfrastructure/repositories/states` | Repository capacity and state |
+| `veeam_backups` | `/backups` | Stored backups per job (size, state) |
+| `veeam_restore_points` | `/restorePoints` | Available restore points |
+| `veeam_session_details` | `/sessions/{id}` | Full details of one session |
+| `veeam_session_logs` | `/taskSessions/{id}/logs` | Job log lines — why a job failed |
+| `veeam_managed_servers` | `/backupInfrastructure/managedServers` | vCenter/Hyper-V hosts and agents |
+| `veeam_proxies` | `/backupInfrastructure/proxies/states` | Proxy states and roles |
+| `veeam_malware_events` | `/malwareDetection/events` | Ransomware/malware scan hits |
+| `veeam_license` | `/license` + `/license/capacity` | License and capacity usage |
 
 All tools are **read-only** by design. Start with a Veeam role as limited as
 `Veeam Backup Viewer`.
